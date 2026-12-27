@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F*ck Around: навігатор для мотоцикла</title>
+<meta property="og:title" content="F*ck Around: навігатор для мотоцикла">
+<meta name="description" content="Кнопок мало, думає він: сам знаходить цікаву дорогу, розставляє точки, шукає бензин. Безкоштовно, без акаунта й без реклами.">
+<meta property="og:description" content="Кнопок мало, думає він: сам знаходить цікаву дорогу, розставляє точки, шукає бензин. Безкоштовно, без акаунта й без реклами.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:image" content="https://andrewdrogin.github.io/fafo/img/link.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#efece3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15181b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fira-sans-extra-condensed-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="page.js"></script>
+</head>
+<body>
+<a class="skip" href="#get">Одразу до завантаження</a>
+<div id="road" aria-hidden="true"></div>
+<main>
+<header class="brand"><b data-name>F*ck Around</b><small>бета</small><button type="button" id="theme" aria-pressed="false">Ніч</button></header>
+
+<div class="hero">
+  <h1 data-name>F*ck Around</h1>
+  <p class="motto" lang="en">The more you f*ck around, the more you find out.</p>
+  <p class="lead">Навігатор для мотоцикла. Кнопок мало, думає він. Безкоштовний, без акаунта, для Android. Гортай униз: стрілка поїде до Канева дорогою, яку він знайшов сам.</p>
+  <p class="go"><a class="btn main" href="#get">Завантажити</a><a class="btn" href="#circle">Спершу покажи</a></p>
+</div>
+
+<section id="idea" class="full">
+  <h2>Ти кажеш куди. Решту робить він</h2>
+  <ol class="does">
+    <li><a href="#levels"><b>Знаходить дорогу</b>цікаву, а не просто довшу</a></li>
+    <li><a href="#points"><b>Розставляє точки</b>кидай як попало</a></li>
+    <li><a href="#petrol"><b>Шукає бензин</b>навіть позаду</a></li>
+    <li><a href="#cafe"><b>Записує поїздку</b>і мовчить, поки ти п'єш каву</a></li>
+    <li><a href="#ring"><b>Вигадує, куди їхати</b>якщо тобі нікуди не треба</a></li>
+  </ol>
+</section>
+
+<section id="circle">
+  <figure class="phone live" id="p-circle">
+    <canvas tabindex="0" role="application" aria-label="Карта під Каневом. Стрілки рухають карту, плюс і мінус наближають. Крапка сама стає на найближчу дорогу."></canvas>
+    <div class="card top"><svg viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.500 15.500 20 20"/></svg>Куди їдемо?</div>
+    <span class="wake" aria-hidden="true">Торкнись і рухай</span>
+    <div class="zoom"><button type="button" data-z="1.7" aria-label="Наблизити">+</button><button type="button" data-z="0.588" aria-label="Віддалити">−</button></div>
+    <div class="card bot"><b></b><small></small><button type="button" class="act">Сюди</button></div>
+  </figure>
+  <div class="say">
+    <h2>Кружечок сам липне до дороги</h2>
+    <p>Посунь карту. Крапка сама стрибне на найближчу дорогу, влучати рукавицею в тоненьку лінію не треба.</p>
+    <p>Здалеку він ловить міста. Немає в кружечку дороги, то й кнопки немає: в озеро не пошлемо.</p>
+    <p class="row"><button type="button" class="btn small" id="far">Здалеку</button><button type="button" class="btn small" id="near">Зблизька</button></p>
+    <p class="note">Ще місце можна знайти пошуком, торкнутись його на карті, взяти з улюблених чи останніх або поділитися з Google Maps.</p>
+  </div>
+</section>
+
+<section id="levels">
+  <figure class="wide"><canvas id="c-levels" role="img" aria-label="Два справжні шляхи з Києва до Фастова на карті"></canvas>
+    <div class="levels two" role="group" aria-label="Який шлях показати">
+      <button type="button" aria-pressed="false">Швидкий<b></b></button><button type="button" aria-pressed="true">Звивистий<b></b></button>
+    </div>
+  </figure>
+  <div class="say">
+    <h2>Швидко чи цікаво?</h2>
+    <p>Дві кнопки, і все. «Швидкий» везе найшвидше, трасою теж. «Звивистий» тримається подалі від трас.</p>
+    <p>Скільки саме звивин, вирішує він: перебирає дороги й бере довшу, лише коли вона варта свого часу.</p>
+    <p class="note">Різницю в хвилинах і кілометрах видно одразу. Немає цікавішої дороги, то на кнопці чесно «той самий шлях». Ґрунтівок уникає з самого початку, платних доріг за бажанням.</p>
+  </div>
+</section>
+
+<section id="loop">
+  <figure class="wide"><canvas id="c-loop" role="img" aria-label="Зайва петля біля каналу на Березняках тане, а тоді з'являється справді звивиста дорога до Канева"></canvas><figcaption id="t-loop" aria-live="off"></figcaption></figure>
+  <div class="say">
+    <h2>Петлі заради петель тануть</h2>
+    <p>Покружляй кварталом, от тобі й повороти. Спершу він так і хитрував, біля каналу на Березняках. Тепер зайву петлю прибирає й шукає дорогу, звивисту саму по собі.</p>
+    <p class="row"><button type="button" class="btn small" data-again="loop">Ще раз</button></p>
+  </div>
+</section>
+
+<section id="points">
+  <figure class="wide"><canvas id="c-points" role="img" aria-label="Три точки кинуто як попало: 251 км. Застосунок переставляє їх за дорогою: 157 км."></canvas><figcaption id="t-points"></figcaption></figure>
+  <div class="say">
+    <h2>Точки самі стають по порядку</h2>
+    <p>Кидай як попало, до восьми. Він зрозуміє, що за чим. Тут це мінус 94 км і мінус півтори години.</p>
+    <p>Точка не цвях, а кружечок: «десь тут». Дорога зачепить його, де зручно, і не полізе в центр міста. Треба саме ця дорога, наблизь карту.</p>
+    <p class="note">Ціну видно до того, як додати: «+12 хв» або «дорогою». Порядок можна змінити стрілками. Проминув точку, назад ніхто не жене.</p>
+    <p class="row"><button type="button" class="btn small" data-again="points">Ще раз</button></p>
+  </div>
+</section>
+
+<section id="ride">
+  <figure class="turner"><div class="phone" id="p-ride"><canvas aria-hidden="true"></canvas><img src="img/ride.webp" width="720" height="1560" alt="Екран їзди: за 660 м плавно праворуч, 47 км/год, приїзд о 14:40, 4,7 км до кінця" loading="lazy"></div></figure>
+  <div class="say">
+    <h2>Глянув і знову на дорогу</h2>
+    <p>Великий знак і велика відстань, за хвилину до повороту. Знак має форму справжньої дороги: з'їзд, кільце з номером виїзду, два повороти поспіль.</p>
+    <p class="row" role="group" aria-label="Як показати екран"><button type="button" class="btn small" data-ride="day" aria-pressed="true">День</button><button type="button" class="btn small" data-ride="night" aria-pressed="false">Ніч</button><button type="button" class="btn small" data-ride="lying" aria-pressed="false">Лежачи</button></p>
+    <ul class="ticks">
+      <li>Карта крутиться за тобою, показує 35 секунд дороги й наближається перед поворотом. На світлофорі не танцює.</li>
+      <li>Швидкість поруч з обмеженням: помаранчева, потім червона. Де знака немає, підкаже за українськими правилами.</li>
+      <li>Час приїзду вчиться твого темпу. Дотик, і це вже «скільки лишилось».</li>
+      <li>З'їхав, буде новий шлях, такий самий цікавий. Зник GPS, цифри стануть сірими, а не вигаданими.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="petrol">
+  <figure class="phone" id="p-petrol"><canvas aria-hidden="true"></canvas><img src="img/petrol-back.webp" width="720" height="1560" alt="Жовта картка: розвернись, 10 км, заправка. Кнопки «Інша» і закрити." loading="lazy"></figure>
+  <div class="say">
+    <h2>Бензин позаду ближче</h2>
+    <figure class="strip"><canvas id="c-petrol" role="img" aria-label="Попереду заправка за 60 км, позаду за 10. Ближча позаду."></canvas></figure>
+    <p>Один дотик, і він веде на заправку. Попереду 60 км, а позаду 10? Скаже прямо: розвернись. Не подобається, тисни «Інша».</p>
+    <p class="note">Зачинену оминає, і ту, де тільки газ, теж. Якщо задалеко, чесно напише «може не вистачити». Заправки поки є для всієї України, Португалії, Іспанії, заходу Франції та Британії. Решта буде.</p>
+    <p class="row"><button type="button" class="btn small" data-again="petrol">Ще раз</button></p>
+  </div>
+</section>
+
+<section id="cafe">
+  <figure class="wide"><canvas id="c-cafe" role="img" aria-label="Мотоцикл стає біля кав'ярні, запис на паузі. Прогулянка по каву в слід не потрапляє."></canvas><figcaption id="t-cafe"></figcaption></figure>
+  <div class="say">
+    <h2>Похід по каву в запис не піде</h2>
+    <p>Поїздка записується сама, і пауза сама. У сліді лише дорога, без кіл навколо вітрини з круасанами.</p>
+    <p>Від 100 км за день спитає, чи зберегти, менше не морочитиме. Далі це список з картами, і кожну поїздку можна віддати файлом GPX.</p>
+    <p class="note">Біля позначеного дому не пише нічого, а коло навколо нього ще й зсунуте навмання.</p>
+    <p class="row"><button type="button" class="btn small" data-again="cafe">Ще раз</button></p>
+  </div>
+</section>
+
+<section id="ring">
+  <figure class="phone live" id="p-ring"><canvas aria-hidden="true"></canvas>
+    <div class="card top">Коло</div>
+    <div class="card bot"><p class="sum" aria-live="polite"></p><div class="drum" role="listbox" aria-label="Скільки годин" tabindex="0"></div><button type="button" class="other">Інше коло</button><span class="act">Поїхали</span></div>
+  </figure>
+  <div class="say">
+    <h2>Нікуди не треба? Їдь колом</h2>
+    <p>Скажи, скільки маєш годин, від однієї до восьми. Він намалює коло звідси й сюди ж. Не те? «Інше коло», і будуть інші дороги.</p>
+    <figure class="graph"><canvas id="c-graph" role="img" aria-label="Графік: від однієї до восьми годин у дорозі. Що довше коло, то більше кілометрів поворотів, від 9 до 47, лише на шостій годині їх трохи менше."></canvas></figure>
+    <p class="note">Оце і є графік з девізу, на справжніх колах від Канева. Покрути барабан, точка побіжить. А на шостій годині, мабуть, кава.</p>
+  </div>
+</section>
+
+<section id="hud">
+  <figure class="hud"><div class="board"><canvas id="c-hud" width="200" height="200" role="img" aria-label="Екранчик на кермі під час поїздки"></canvas></div><canvas id="c-hudmap" aria-hidden="true"></canvas>
+    <div class="play"><button type="button" class="btn small main" id="hud-play">Поїхали</button><button type="button" class="btn small" id="hud-left" aria-pressed="false">Приїзд / лишилось</button><label>Де ми <input type="range" id="hud-at" min="0" max="100" value="0"></label></div>
+  </figure>
+  <div class="say">
+    <h2>І екранчик на кермо</h2>
+    <p>Телефон у кишені, а на кермі маленький паперовий екран, як у читалках: стрілка, відстань, час. Картинка стоїть і майже нічого не їсть.</p>
+    <p>Проїдьмось Оболонню, там три кільця поспіль. Кнопка в нього одна: міняє приїзд на «скільки лишилось».</p>
+    <ul class="ticks">
+      <li>Показує те саме, що й телефон, через Bluetooth. Знак міняється без блимання.</li>
+      <li>Без маршруту це годинник з датою, температурою й зарядом. Попередить про спеку, втрачений телефон і батарею.</li>
+      <li>Довга назва вулиці зменшується, а не обрізається.</li>
+    </ul>
+    <p class="note">Екранчик паяємо самі, у магазині такого немає. Застосунок чудово їздить і без нього. <a href="https://andrewdrogin.github.io/eink_moto-demo/emulator/">Погратись більшим емулятором</a> (трохи старіша версія).</p>
+  </div>
+</section>
+
+<section id="small" class="full">
+  <h2>Дрібниці, які ми любимо</h2>
+  <div class="shots" tabindex="0" role="region" aria-label="Справжні екрани застосунку, гортаються вбік">
+    <figure><img src="img/places.webp" width="540" height="1170" loading="lazy" alt="Пошук з великими кнопками: дім, робота, музей на горі, кава"><figcaption>Свої місця</figcaption></figure>
+    <figure><img src="img/icons.webp" width="540" height="1170" loading="lazy" alt="Дев'ять значків для свого місця"><figcaption>Дев'ять значків</figcaption></figure>
+    <figure><img src="img/points.webp" width="540" height="1170" loading="lazy" alt="Точки дорогою, кнопка «Розставити за дорогою»"><figcaption>Точки дорогою</figcaption></figure>
+    <figure><img src="img/keep.webp" width="540" height="1170" loading="lazy" alt="Приїхали! 149 км, зберегти чи видалити"><figcaption>Приїхали!</figcaption></figure>
+    <figure><img src="img/roads.webp" width="540" height="1170" loading="lazy" alt="Дороги завантажуються квадратами, розмір видно одразу"><figcaption>Дороги з собою</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h3>Свої місця</h3><ul>
+      <li>Дім, робота, кава: великі кнопки просто на карті. Два дотики, і їдемо.</li>
+      <li>Одна зірочка додає місце звідки завгодно.</li>
+      <li>У пошуку свої перші, навіть без інтернету.</li>
+      <li>Стоїш просто там? Кнопка каже «Ти вже тут».</li></ul></div>
+    <div><h3>Під рукавицю</h3><ul>
+      <li>Кнопки великі там, де їх тиснуть на ходу.</li>
+      <li>«Стоп» перепитує: випадковий дотик поїздку не закінчить.</li>
+      <li>Екран не гасне в дорозі.</li>
+      <li>Стоячи й лежачи, кожен екран розкладений заново, і камера нічого не закриває.</li>
+      <li>День і ніч міняються за сонцем.</li>
+      <li>На карті лише потрібне. Те, що треба раз на місяць, у шухлядці.</li></ul></div>
+    <div><h3>У дорозі</h3><ul>
+      <li>Фініш на тому боці вулиці, куди ближче заїхати.</li>
+      <li>Чужі дороги на розв'язці сірі, твоя чорна.</li>
+      <li>Посунув карту, вона сама повернеться до тебе.</li>
+      <li>З'їхав з кола, тебе повернуть у коло, а не додому.</li>
+      <li>Наблизив карту, і кружечок росте разом з нею: на землі він той самий.</li></ul></div>
+    <div><h3>По-людськи</h3><ul>
+      <li>«Приїхали!», і поруч кілометри та час.</li>
+      <li>Поїздка через північ лишається однією поїздкою.</li>
+      <li>Рожевий колір значить одне: їдемо.</li>
+      <li>«Може не вистачити», «Заправок попереду не знаю». Так і пише.</li></ul></div>
+  </div>
+</section>
+
+<section id="free" class="full">
+  <h2>Твоє лишається твоїм</h2>
+  <div class="cols three">
+    <div><h3>Без інтернету</h3><p>Маршрут рахує сам телефон. Дороги завантажуються квадратами для будь-якої країни, розмір видно наперед, обірване продовжиться з того ж місця. Карту вздовж шляху збереже на старті.</p></div>
+    <div><h3>Без акаунта</h3><p>Ні пошти, ні пароля, ні реклами. Поїздки, місця й дім живуть лише на телефоні, навіть у резервну копію не йдуть.</p></div>
+    <div><h3>Ми не збираємо нічого</h3><p>Нам не приходить ні місце, ні поїздка: приймати нікому. А точно це так: пошук, карту й дороги він просить у вільних сервісів на даних OpenStreetMap, а заправки й нову версію бере файлами звідси. Сервери бачать запит і, як у кожного сайту, адресу в інтернеті.</p></div>
+  </div>
+  <p class="note">Зроблено на відкритих картах і відкритому коді: OpenStreetMap, BRouter, MapLibre. Дякуємо їм.</p>
+</section>
+
+<section id="others" class="full">
+  <h2>Поруч з платними</h2>
+  <p>Ми взяли найвідоміші навігатори, які знають слово «мотоцикл». «Платно» означає: є, але за гроші. «?» означає: на їхніх сторінках ми цього не знайшли, а вигадувати не будемо.</p>
+  <div class="table" tabindex="0" role="region" aria-label="Порівняння, гортається вбік"><table>
+<thead><tr><th scope="col"><span class="sr">Що порівнюємо</span></th><th scope="col"><span data-name>F*ck Around</span></th><th scope="col"><a href="https://calimoto.com/en/pricing">Calimoto</a></th><th scope="col"><a href="https://kurviger.com/en/premium">Kurviger</a></th><th scope="col"><a href="https://www.rever.co/pro">REVER</a></th><th scope="col"><a href="https://www.detechtapp.com/premium">Detecht</a></th><th scope="col"><a href="https://scenic.app/premium/">Scenic</a></th><th scope="col"><a href="https://www.myrouteapp.com/en/shop">MyRoute-app</a></th><th scope="col"><a href="https://osmand.net/docs/user/purchases/android/">OsmAnd</a></th><th scope="col"><a href="https://beeline.co/products/beeline-moto-ii">Beeline Moto II</a></th></tr></thead>
+<tbody>
+<tr class="head"><th colspan="10" scope="colgroup">Гроші й папери</th></tr>
+<tr><th scope="row">Скільки коштує все</th><td>0 грн</td><td>59,99 € на рік</td><td>29,99 € на рік</td><td>39,99 $ на рік, поки знижка 50%</td><td>60 $ на рік або 7,99 $ на місяць</td><td>від 4,99 $ на місяць</td><td>навігація від 4,95 € на місяць</td><td>карти без меж від 14,99 € на рік</td><td>£179,99 за прилад, ще Plus £4,99 на місяць</td></tr>
+<tr><th scope="row">Поїхати без акаунта</th><td>так</td><td>ні, просить створити</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td>ні, просить створити</td></tr>
+<tr><th scope="row">Без реклами</th><td>так</td><td class="q"><span aria-label="не знайшли">?</span></td><td>ні, реклама є</td><td class="q"><span aria-label="не знайшли">?</span></td><td>ні, реклама є</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td>платно</td><td class="q"><span aria-label="не знайшли">?</span></td></tr>
+<tr class="head"><th colspan="10" scope="colgroup">Дорога</th></tr>
+<tr><th scope="row">Підказки поворотів</th><td>так</td><td>платно</td><td>платно</td><td>платно</td><td>свої маршрути так, чужі платно</td><td>платно</td><td>платно</td><td>так</td><td>так</td></tr>
+<tr><th scope="row">Звивисті шляхи</th><td>так</td><td>так</td><td>так</td><td>платно</td><td>платно</td><td>платно</td><td>платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td>так, але України в списку немає</td></tr>
+<tr><th scope="row">Коло звідси й сюди</th><td>так</td><td>так</td><td>до 300 км, далі платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td>платно</td><td>платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td>так</td></tr>
+<tr><th scope="row">Їхати без інтернету</th><td>так, і новий маршрут теж</td><td>карти платно</td><td>карти платно</td><td>карти платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td>карти платно</td><td>карти платно</td><td>так, і новий маршрут теж</td><td>лише готовий маршрут</td></tr>
+<tr><th scope="row">Точки самі стають за дорогою</th><td>так</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td>так</td><td class="q"><span aria-label="не знайшли">?</span></td></tr>
+<tr><th scope="row">Заправка в дорозі</th><td>так, відкрита і навіть позаду</td><td>платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td>платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td>так</td><td>платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td>так, уздовж маршруту</td></tr>
+<tr><th scope="row">Обмеження швидкості</th><td>так</td><td>платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td>платно</td><td>так</td><td>так</td></tr>
+<tr class="head"><th colspan="10" scope="colgroup">Після дороги</th></tr>
+<tr><th scope="row">Запис поїздки</th><td>так</td><td>платно</td><td>платно</td><td>так</td><td>так</td><td>так</td><td>так</td><td>так</td><td>так</td></tr>
+<tr><th scope="row">Пауза сама</th><td>так</td><td class="q"><span aria-label="не знайшли">?</span></td><td>ще ні, у них у планах</td><td>так</td><td>так</td><td>так</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td>так</td></tr>
+<tr><th scope="row">Ховає дім у записі</th><td>так, саме</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td>так, зона приватності</td><td>обрізаєш руками</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td></tr>
+<tr><th scope="row">Українська</th><td>так</td><td class="q">ні</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td>так</td><td class="q">ні</td></tr>
+<tr class="head"><th colspan="10" scope="colgroup">Чого в нас немає</th></tr>
+<tr><th scope="row">Голос</th><td>ще ні</td><td>платно</td><td>платно</td><td>платно</td><td>так</td><td>платно</td><td>платно</td><td>так</td><td>так</td></tr>
+<tr><th scope="row">iPhone</th><td class="q">ні</td><td>так</td><td>так</td><td>так</td><td>так</td><td>так</td><td>так</td><td>так</td><td>так</td></tr>
+<tr><th scope="row">Екран мотоцикла: CarPlay чи Android Auto</th><td class="q">ні</td><td>платно</td><td>так</td><td>лише CarPlay</td><td>так</td><td>так</td><td>платно</td><td>так</td><td class="q"><span aria-label="не знайшли">?</span></td></tr>
+<tr><th scope="row">Затори чи перекриття</th><td class="q">ні</td><td>перекриття так</td><td>перекриття платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td>небезпеки від водіїв</td><td>платно, на iPhone</td><td>платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td>затори платно</td></tr>
+<tr><th scope="row">Чужі маршрути й спільнота</th><td class="q">ні</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td>так</td><td>так</td><td>так</td><td>так</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td></tr>
+</tbody></table></div>
+  <p class="note">Дивились 27 грудня 2026 року на сторінках виробників і в Google Play. Ціни в різних країнах різні, а в OsmAnd і REVER саме святкові знижки. Популярні також Liberty Rider, Cardo Ride і MyRide, до них ми не дійшли.</p>
+  <p>Чесно: у великих застосунків є те, чого в нас немає. Зате в нас немає рахунку.</p>
+  <details><summary>Звідки ми це взяли</summary><ul><li><a href="https://calimoto.com/en/pricing">Calimoto: ціна й функції</a></li><li><a href="https://support.calimoto.com/hc/en-us/articles/9036581115164">Calimoto: заправки в Premium</a></li><li><a href="https://support.calimoto.com/hc/en-us/articles/32089345186588">Calimoto: мови</a></li><li><a href="https://kurviger.com/en/premium">Kurviger: тарифи</a></li><li><a href="https://play.google.com/store/apps/details?id=com.kurviger.app">Kurviger у Google Play</a></li><li><a href="https://www.rever.co/pro">REVER: Free і PRO</a></li><li><a href="https://www.detechtapp.com/premium">Detecht: Free і Premium</a></li><li><a href="https://scenic.app/premium/">Scenic: Standard і Premium</a></li><li><a href="https://scenic.app/help/closures-and-incidents/">Scenic: перекриття</a></li><li><a href="https://www.myrouteapp.com/en/shop">MyRoute-app: тарифи</a></li><li><a href="https://osmand.net/docs/user/purchases/android/">OsmAnd: ціни</a></li><li><a href="https://osmand.net/docs/user/widgets/info-widgets">OsmAnd: обмеження швидкості</a></li><li><a href="https://beeline.co/products/beeline-moto-ii">Beeline Moto II</a></li><li><a href="https://support.beeline.co/en/articles/9030741">Beeline Plus: ціна</a></li><li><a href="https://support.beeline.co/en/articles/9030821">Beeline: країни</a></li><li><a href="https://support.beeline.co/en/articles/9030812">Beeline: мови</a></li><li><a href="https://support.beeline.co/en/articles/9030734">Beeline: затори</a></li></ul></details>
+</section>
+
+<section id="get" class="full">
+  <p class="flag">Приїхали! <span>148 км, 2 год 46 хв</span></p>
+  <h2>Тепер справжньою дорогою</h2>
+  <div class="cols two">
+        <div id="download"><h3>Завантажити</h3><p><a class="btn main" href="fck-around-2.apk" download>Завантажити бету</a></p><p>Застосунок для Android 14 і новіших. Бета 0.2, 21 МБ.</p></div>
+    <div><h3>Що треба знати</h3><p>Застосунку немає в Google Play, тому Android кілька разів перепитає. Так він робить з усім, що прийшло не з магазину. Нові версії застосунок знаходить сам і показує в меню.</p></div>
+  </div>
+  <div id="install"><h3>Як поставити</h3>
+  <ol class="steps">
+    <li><div class="pic" aria-hidden="true"><p>fck-around.apk</p><p class="dim">Файл може бути небезпечним</p><b>Усе одно завантажити</b></div><h4>Завантаж</h4><p>Відкрий цю сторінку на телефоні й натисни кнопку вище. Браузер може перепитати.</p></li>
+    <li><div class="pic" aria-hidden="true"><p>Дозволити з цього джерела</p><i class="on"></i></div><h4>Дозволь браузеру</h4><p>Відкрий завантажений файл. Першого разу Android поведе в налаштування: увімкни перемикач і повернись назад.</p></li>
+    <li><div class="pic" aria-hidden="true"><p>F*ck Around</p><p class="dim">Установити цей додаток?</p><b>Установити</b></div><h4>Установи</h4><p>Play Захист може сказати, що не знає розробника, це правда. Тоді «Докладніше» і «Усе одно встановити», або дай йому перевірити файл.</p></li>
+    <li><div class="pic" aria-hidden="true"><p>Доступ до місцезнаходження</p><p class="dim">Точне</p><b>Під час використання</b></div><h4>Скажи, де ти</h4><p>Без точного місця навігатор не поведе. Сповіщення теж дозволь: поки їдеш, у них видно, що він працює.</p></li>
+    <li><div class="pic" aria-hidden="true"><p>Дороги</p><p class="dim">завантажую: 45 %</p><i class="bar"></i></div><h4>Зачекай на дороги</h4><p>Через Wi-Fi вони прийдуть самі, для твоєї місцевості це від кількох до 200 МБ. Мобільний інтернет без дозволу не чіпає.</p></li>
+    <li><div class="pic" aria-hidden="true"><p>Не присипляти застосунок</p><i class="on"></i></div><h4>Не давай заснути</h4><p>У застосунку: «Меню», «Телефон», «Не присипляти застосунок». Тоді веде й з вимкненим екраном.</p></li>
+  </ol>
+  <p class="note">Картинки намальовані, на твоєму телефоні слова можуть трохи відрізнятися. На Samsung установлення може зупинити «Автоблокування»: це в налаштуваннях, «Безпека й конфіденційність». Вимкни його на час установлення, а потім увімкни знову.</p>
+  </div>
+  <p class="next"><b>Далі буде:</b> голос. Уже хочеться, щоб він казав «звивиста, тримайся».</p>
+</section>
+
+<footer>
+  <p><b data-name>F*ck Around</b>, бета. Мапи й дороги: © <a href="https://www.openstreetmap.org/copyright">учасники OpenStreetMap</a>, ODbL. Шляхи на сторінці порахував сам застосунок. Екрани справжні, карту під ними домальовано з тих самих даних. Картки біля живого кружечка й кола повторюють застосунок.</p>
+  <p>Ця сторінка не ставить cookie, не рахує відвідувачів і нічого не вантажить з чужих сайтів.</p>
+</footer>
+</main>
+<div id="km" aria-hidden="true"><span><b id="k1">0</b> км<small>від Майдану</small></span><span><b id="k2">148</b> км<small>до Канева</small></span></div>
+</body>
+</html>
