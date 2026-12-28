@@ -73,12 +73,14 @@
   </div>
 </section>
 
-<section id="loop">
-  <figure class="wide"><canvas id="c-loop" role="img" aria-label="Зайва петля біля каналу на Березняках тане, а тоді з'являється справді звивиста дорога до Канева"></canvas><figcaption id="t-loop" aria-live="off"></figcaption></figure>
+<section id="offline">
+  <figure class="wide"><canvas id="c-offline" role="img" aria-label="Поділки зв'язку гаснуть одна за одною: немає мережі. Телефон сам прокладає дорогу до Канева, і мотоцикл доїжджає."></canvas><figcaption id="t-offline"></figcaption></figure>
   <div class="say">
-    <h2>Петлі заради петель тануть</h2>
-    <p>Покружляй кварталом, от тобі й повороти. Спершу він так і хитрував, біля каналу на Березняках. Тепер зайву петлю прибирає й шукає дорогу, звивисту саму по собі.</p>
-    <p class="row"><button type="button" class="btn small" data-again="loop">Ще раз</button></p>
+    <h2>Мережі нема, а&nbsp;дорога є</h2>
+    <p>Маршрут рахує сам телефон: дороги вже лежать у ньому. З'їхав у лісі без зв'язку, він і там прокладе новий.</p>
+    <p>Карту вздовж шляху збереже, щойно натиснеш «Поїхали».</p>
+    <p class="note">Для пошуку словами інтернет таки треба. Свої місця й кружечок працюють і так. А якщо новий шлях піде далеко вбік, карта під ним може бути порожня: лінія й знаки лишаться.</p>
+    <p class="row"><button type="button" class="btn small" data-again="offline">Ще раз</button></p>
   </div>
 </section>
 
@@ -109,7 +111,7 @@
 </section>
 
 <section id="petrol">
-  <figure class="phone" id="p-petrol"><canvas aria-hidden="true"></canvas><img src="img/petrol-back.webp" width="720" height="1560" alt="Жовта картка: розвернись, 10 км, заправка. Кнопки «Інша» і закрити." loading="lazy"></figure>
+  <figure class="phone" id="p-petrol"><canvas aria-hidden="true"></canvas><img class="station" src="img/petrol-back.webp" width="720" height="1560" alt="" loading="lazy"><img class="rest" src="img/petrol-back.webp" width="720" height="1560" alt="Екран їзди, з'являється жовта картка: розвернись, 10 км, заправка. Кнопки «Інша» і закрити." loading="lazy"></figure>
   <div class="say">
     <h2>Бензин позаду ближче</h2>
     <figure class="strip"><canvas id="c-petrol" role="img" aria-label="Попереду заправка за 60 км, позаду за 10. Ближча позаду."></canvas></figure>
@@ -133,11 +135,11 @@
 <section id="ring">
   <figure class="phone live" id="p-ring"><canvas aria-hidden="true"></canvas>
     <div class="card top">Коло</div>
-    <div class="card bot"><p class="sum" aria-live="polite"></p><div class="drum" role="listbox" aria-label="Скільки годин" tabindex="0"></div><button type="button" class="other">Інше коло</button><span class="act">Поїхали</span></div>
+    <div class="card bot"><div class="rings"><button type="button" class="ring-l" aria-label="Попереднє коло"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p class="sum" aria-live="polite"></p><button type="button" class="ring-r" aria-label="Наступне коло"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="drum" role="listbox" aria-label="Скільки годин" tabindex="0"></div><span class="act">Поїхали</span></div>
   </figure>
   <div class="say">
     <h2>Нікуди не треба? Їдь колом</h2>
-    <p>Скажи, скільки маєш годин, від однієї до восьми. Він намалює коло звідси й сюди ж. Не те? «Інше коло», і будуть інші дороги.</p>
+    <p>Скажи, скільки маєш годин, від однієї до восьми. Він намалює коло звідси й сюди ж. Не те? Стрілка вбік, і будуть інші дороги.</p>
     <figure class="graph"><canvas id="c-graph" role="img" aria-label="Графік: від однієї до восьми годин у дорозі. Що довше коло, то більше кілометрів поворотів, від 9 до 47, лише на шостій годині їх трохи менше."></canvas></figure>
     <p class="note">Оце і є графік з девізу, на справжніх колах від Канева. Покрути барабан, точка побіжить. А на шостій годині, мабуть, кава.</p>
   </div>
@@ -199,7 +201,7 @@
 <section id="free" class="full">
   <h2>Твоє лишається твоїм</h2>
   <div class="cols three">
-    <div><h3>Без інтернету</h3><p>Маршрут рахує сам телефон. Дороги завантажуються квадратами для будь-якої країни, розмір видно наперед, обірване продовжиться з того ж місця. Карту вздовж шляху збереже на старті.</p></div>
+    <div><h3>Без інтернету</h3><p>Дороги будь-якої країни завантажуються квадратами. Розмір видно наперед, обірване продовжиться з того ж місця.</p></div>
     <div><h3>Без акаунта</h3><p>Ні пошти, ні пароля, ні реклами. Поїздки, місця й дім живуть лише на телефоні, навіть у резервну копію не йдуть.</p></div>
     <div><h3>Ми не збираємо нічого</h3><p>Нам не приходить ні місце, ні поїздка: приймати нікому. А точно це так: пошук, карту й дороги він просить у вільних сервісів на даних OpenStreetMap, а заправки й нову версію бере файлами звідси. Сервери бачать запит і, як у кожного сайту, адресу в інтернеті.</p></div>
   </div>
@@ -245,7 +247,7 @@
   <p class="flag">Приїхали! <span>148 км, 2 год 46 хв</span></p>
   <h2>Тепер справжньою дорогою</h2>
   <div class="cols two">
-        <div id="download"><h3>Завантажити</h3><p><a class="btn main" href="fck-around-2.apk" download>Завантажити бету</a></p><p>Застосунок для Android 14 і новіших. Бета 0.2, 21 МБ.</p></div>
+        <div id="download"><h3>Завантажити</h3><p><a class="btn main" href="fck-around-3.apk" download>Завантажити бету</a></p><p>Застосунок для Android 14 і новіших. Бета 0.3, 21 МБ.</p></div>
     <div><h3>Що треба знати</h3><p>Застосунку немає в Google Play, тому Android кілька разів перепитає. Так він робить з усім, що прийшло не з магазину. Нові версії застосунок знаходить сам і показує в меню.</p></div>
   </div>
   <div id="install"><h3>Як поставити</h3>

@@ -32,7 +32,8 @@ export function stage(canvas, draw, { still = 0, share = 0 } = {}) {
     const d = canvas.width / w; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineJoin = ctx.lineCap = 'round'; ctx.globalAlpha = 1;
     if (draw(ctx, w, h, calm.matches ? still : t, dt) && seen && !calm.matches) wake(); };
   const wake = () => { frame ||= requestAnimationFrame(step); };
-  new ResizeObserver(() => { w = canvas.clientWidth; h = canvas.clientHeight; const d = Math.min(tidy.matches ? 2.5 : 2, devicePixelRatio || 1); canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); wake(); }).observe(canvas);
+  // a new size empties the canvas, so it is drawn again before anybody sees it
+  new ResizeObserver(() => { w = canvas.clientWidth; h = canvas.clientHeight; const d = Math.min(tidy.matches ? 2.5 : 2, devicePixelRatio || 1); canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); cancelAnimationFrame(frame); step(performance.now()); }).observe(canvas);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting && (share < 0.01 || e.intersectionRatio >= share || e.intersectionRect.height > innerHeight * 0.6); if (seen) { last = performance.now(); wake(); } }, { rootMargin: '-8% 0px', threshold: [0, share || 0.01, 0.8] }).observe(canvas);
   const me = { wake, restart() { t = 0; wake(); } }; pieces.add(me); return me;
 }

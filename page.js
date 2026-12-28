@@ -90,24 +90,17 @@ const flag = (ctx, x, y) => { ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill
   buttons.forEach((b, i) => { b.onclick = () => { on = i; buttons.forEach((x, j) => x.setAttribute('aria-pressed', i === j)); map.restart(); }; });
 }
 
-// ---- 3. The pointless loop melts, a curvy road appears
+// ---- 3. No network, and the way is there: the last kilometres to Kaniv
 {
-  const L = ways.loop, map = unpack(L), old = open(L.line), [a, b] = [L.from, L.to], fast = open(ways.kaniv[0].line), very = open(ways.kaniv[1].line), T = track(very), text = $('#t-loop');
-  const loop = old.slice(a, b + 1), A = track(loop), mid = loop.reduce((m, p) => [m[0] + p[0] / loop.length, m[1] + p[1] / loop.length], [0, 0]);
-  story('loop', 9.5, (ctx, w, h, t) => {
-    const swap = span(t, 4.2, 5), c = look();
-    if (swap < 1) {
-      const reach = Math.max(...loop.map(p => Math.hypot(p[0] - mid[0], p[1] - mid[1]))), k = w * 0.36 / reach, px = ([x, y]) => [w / 2 + (x - mid[0]) * k, h * 0.45 + (y - mid[1]) * k], melt = span(t, 2.2, 3.9);
-      paint(ctx, map, px, Math.min(k, 0.2), { names: false });
-      const s0 = loop[0], s1 = loop.at(-1), now = loop.map((p, i) => { const u = A.at[i] / A.length; return [p[0] + (s0[0] + (s1[0] - s0[0]) * u - p[0]) * melt, p[1] + (s0[1] + (s1[1] - s0[1]) * u - p[1]) * melt]; });
-      way(ctx, old.slice(0, a + 1), px, c.way, 7); way(ctx, old.slice(b), px, c.way, 7); way(ctx, now, px, t > 1.1 ? '#e8590c' : c.way, 7 + 3 * Math.sin(Math.PI * span(t, 1, 2.2)));
-    }
-    if (swap > 0) {
-      ctx.globalAlpha = swap; land(ctx, w, h); const { px } = fit([fast, very], w, h, [48, 60, 60, 128]);
-      way(ctx, fast, px, c.other, 5); way(ctx, T.part(0, T.length * span(t, 4.8, 8)), px, c.way, 7);
-      flag(ctx, ...px(very[0])); flag(ctx, ...px(very.at(-1))); label(ctx, 'Київ', px(very[0])[0] + 4, px(very[0])[1] - 28, 20); label(ctx, 'Канів', px(very.at(-1))[0], px(very.at(-1))[1] + 30, 20); ctx.globalAlpha = 1;
-    }
-    say(text, t < 1.1 ? 'Звивистий шлях, стара версія' : t < 2.4 ? 'Так, оце кружляння навіщо?' : t < 4.4 ? 'Геть' : `До Канева: ${Math.round(ways.kaniv[1].bend)} км поворотів замість ${Math.round(ways.kaniv[0].bend)}`);
+  const p = track(open(kaniv.ride)), T = track(p.part(9700, p.length)), text = $('#t-offline'), map = unpack(kaniv);
+  story('offline', 12, (ctx, w, h, t) => {
+    const c = look(), { k, px } = fit([T.p], w, h, [44, 84, 44, 112]), s = T.length * span(t, 6.2, 11.6), at = T.point(s), end = px(T.p.at(-1)), left = Math.round((T.length - s) / 1000), bars = 4 - Math.min(4, Math.max(0, Math.floor((t - 0.6) / 0.6)));
+    paint(ctx, map, px, k, { names: false }); way(ctx, T.part(0, T.length * span(t, 4, 6)), px, c.way, 7);
+    flag(ctx, ...end); label(ctx, 'Канів', end[0], end[1] + 28, 20); rider(ctx, ...px(at), angle(at, T.point(s + 60)), 1);
+    ctx.fillStyle = c.card; ctx.beginPath(); ctx.roundRect(12, 12, bars ? 60 : 184, 44, 18); ctx.fill();
+    for (let i = 0; i < 4; i++) { ctx.fillStyle = i < bars ? '#fff' : '#5a5e65'; ctx.beginPath(); ctx.roundRect(28 + i * 8, 38 - i * 4, 5, 6 + i * 4, 1.5); ctx.fill(); }
+    if (!bars) { ctx.font = '700 16px "Fira Sans",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('немає мережі', 72, 35); }
+    say(text, t < 0.6 ? 'Дороги вже в телефоні' : bars ? 'Мережа тікає' : t < 4 ? 'Втекла. Ну й нехай' : t < 6.2 ? 'Маршрут рахує сам телефон' : left ? `Їдемо, до Канева ${left} км` : 'Приїхали. Мережі так і не було');
   });
 }
 
@@ -154,13 +147,13 @@ function behind(ctx, w, h, s, { k = h / 1500, at = 0.7, across = 0.5, dark = nul
 // ---- 6. Petrol ahead and behind
 {
   stage($('#p-petrol canvas'), (ctx, w, h) => behind(ctx, w, h, 13500));
-  const card = $('#p-petrol img');
+  const card = $('#p-petrol .station');
   story('petrol', 6, (ctx, w, h, t) => {
     const c = look(), y = h * 0.56, X = km => 26 + (km + 14) / 80 * (w - 52), grow = 62 * span(t, 0.8, 4), found = grow > 10;
     way(ctx, [[X(-14), y], [X(64), y]], q => q, c.other, 6); way(ctx, [[X(-Math.min(10, grow)), y], [X(found && t > 4.6 ? 0 : Math.min(60, grow)), y]], q => q, found ? '#ffc21a' : c.way, 9);
     for (const [km, hit] of [[-10, found], [60, grow > 60]]) { dot(ctx, X(km), y, 11, hit ? km < 0 ? '#ffc21a' : '#e8590c' : c.soft); label(ctx, hit ? Math.abs(km) + ' км' : '?', X(km), y - 30, 18); }
     rider(ctx, X(0), y, t > 4.6 ? Math.PI / 2 - Math.PI * span(t, 4.6, 5.3) : Math.PI / 2, 0.8); label(ctx, 'позаду', X(-10), y + 32, 15); label(ctx, 'попереду', X(60) - 14, y + 32, 15);
-    card.style.opacity = calm.matches ? 1 : 0.25 + 0.75 * span(t, 4.4, 5.2);
+    const out = span(t, 4.6, 5.2); card.style.visibility = out ? 'visible' : 'hidden'; card.style.transform = `translateY(${-13.33 * (1 - out)}%)`; // slides out from under the sign, never see-through
   });
 }
 
@@ -180,7 +173,7 @@ function behind(ctx, w, h, s, { k = h / 1500, at = 0.7, across = 0.5, dark = nul
 
 // ---- 8. The ring and its drum
 {
-  const phone = $('#p-ring'), drum = phone.querySelector('.drum'), sum = phone.querySelector('.sum'), strip = document.createElement('div'); let hours = 3, which = 0, x = null, moved = 0;
+  const phone = $('#p-ring'), drum = phone.querySelector('.drum'), sum = phone.querySelector('.sum'), prev = phone.querySelector('.ring-l'), next = phone.querySelector('.ring-r'), strip = document.createElement('div'); let hours = 3, which = 0, x = null, moved = 0;
   const hour = n => `${n} год`; strip.innerHTML = ways.rings.map((_, i) => `<span role="option" id="h${i + 1}">${hour(i + 1)}</span>`).join(''); drum.append(strip);
   const lines = ways.rings.map(r => r.map(o => track(open(o.line))));
   const map = stage(phone.querySelector('canvas'), (ctx, w, h, t) => {
@@ -194,13 +187,13 @@ function behind(ctx, w, h, s, { k = h / 1500, at = 0.7, across = 0.5, dark = nul
     if (u === 1) { const o = ways.rings[hours - 1][which], x = X(hours), y = Y(o.bend); dot(ctx, x, y, 11, c.way); label(ctx, `${hours} год: ${Math.round(o.bend)} км`, Math.max(L + 62, Math.min(R - 52, x)), y > T + 60 ? y - 28 : y + 30, 16); }
     label(ctx, 'f*ck around, годин', (L + R) / 2, B + 24, 16); ctx.save(); ctx.translate(18, (B + T) / 2); ctx.rotate(-Math.PI / 2); label(ctx, 'find out, км поворотів', 0, 0, 15); ctx.restore(); return u < 1;
   }, { still: 3, share: 0.5 });
-  const show = () => { const o = ways.rings[hours - 1][which]; sum.innerHTML = `<b>${Math.round(o.km)} км</b> · ${time(o.min)}<small>звідси й сюди ж</small>`; [...strip.children].forEach((s, i) => s.setAttribute('aria-selected', i === hours - 1)); drum.setAttribute('aria-activedescendant', 'h' + hours); strip.style.transform = `translateX(${-37 - (hours - 1) * 74}px)`; map.restart(); graph.wake(); };
+  const show = () => { const o = ways.rings[hours - 1][which]; sum.innerHTML = `<small>Коло ${which + 1}</small><b>${time(o.min)}</b> ${Math.round(o.km)} км`; prev.disabled = !which; next.disabled = which === lines[hours - 1].length - 1; [...strip.children].forEach((s, i) => s.setAttribute('aria-selected', i === hours - 1)); drum.setAttribute('aria-activedescendant', 'h' + hours); strip.style.transform = `translateX(${-37 - (hours - 1) * 74}px)`; map.restart(); graph.wake(); };
   const pick = n => { n = Math.max(1, Math.min(8, n)); if (n !== hours) { hours = n; which = 0; show(); } };
   drum.addEventListener('pointerdown', e => { x = e.clientX; moved = 0; drum.setPointerCapture(e.pointerId); });
   drum.addEventListener('pointermove', e => { if (x === null) return; const d = x - e.clientX; if (Math.abs(d) > 40) { pick(hours + Math.sign(d)); x = e.clientX; moved = 1; } });
   drum.addEventListener('pointerup', e => { if (!moved && x !== null) { const r = drum.getBoundingClientRect(); pick(hours + Math.round((e.clientX - r.left - r.width / 2) / 74)); } x = null; }); drum.addEventListener('pointercancel', () => { x = null; });
   drum.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); pick(hours + d); } });
-  phone.querySelector('.other').onclick = () => { which = (which + 1) % lines[hours - 1].length; show(); }; show();
+  prev.onclick = () => { which--; show(); }; next.onclick = () => { which++; show(); }; show();
 }
 
 // ---- 9. The small screen on the handlebar, pictures of the emulator
