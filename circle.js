@@ -2,10 +2,10 @@
 // Zoomed out it catches a town instead, as in the app: farther than 10 km across, back at 9.
 import kaniv from './data/kaniv.js';
 import { calm, dot, look, paint, stage, unpack } from './map.js';
-const near = unpack(kaniv), R = 58, HOME = 9500;
+const near = unpack(kaniv), R = 58, HOME = 9500, START = [-70345, -70160];
 let far = null;
 
-/** onPlace({ far, name }) is called when what lies under the circle changes; name null = nothing there. */
+/** onPlace({ far, name, km }) is called when what lies under the circle changes; name null = nothing there; km = straight from VDNG, where the road of the page begins. */
 export function circle(canvas, { onPlace, at = [400, 300], middle = 0.46 }) {
   let [cx, cy] = at, k = 0.075, wish = k, shown = null, speed = [0, 0], key, touched = false, own = 0, high = false, fly = null, from = null, two = new Map();
   const load = async () => { far ||= unpack((await import('./data/wide.js')).default); me.wake(); };
@@ -27,7 +27,7 @@ export function circle(canvas, { onPlace, at = [400, 300], middle = 0.46 }) {
     const goal = nearest();
     if (!goal) shown = null; else if (!shown || calm.matches) { shown = { x: goal.x, y: goal.y }; speed = [0, 0]; }
     else ['x', 'y'].forEach((a, i) => { speed[i] += ((goal[a] - shown[a]) * 420 - speed[i] * 26) * dt; shown[a] += speed[i] * dt; });
-    const now = high + '|' + (goal && goal.name); if (now !== key) { key = now; onPlace({ far: high, name: goal ? goal.name : null }); }
+    const km = goal && Math.round(Math.hypot(goal.x - START[0], goal.y - START[1]) / 1000), now = `${high}|${goal && goal.name}|${km}`; if (now !== key) { key = now; onPlace({ far: high, name: goal ? goal.name : null, km }); }
 
     const c = look(), mx = w / 2, my = h * middle, px = ([x, y]) => [(x - cx) * k + mx, (y - cy) * k + my];
     ctx.fillStyle = c.land; ctx.fillRect(0, 0, w, h);

@@ -3,7 +3,7 @@ import kaniv from './data/kaniv.js';
 import ways from './data/ways.js';
 import hud from './data/hud.js';
 import { circle } from './circle.js';
-import { calm, dot, ease, fit, inLook, label, look, night, open, paint, path, redraw, rider, span, stage, time, track, unpack, way } from './map.js';
+import { DAY, calm, dot, ease, fit, inLook, label, look, night, open, paint, path, redraw, rider, span, stage, time, track, unpack, way } from './map.js';
 const $ = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)], root = document.documentElement;
 const say = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 const angle = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2;
@@ -15,7 +15,7 @@ const theme = $('#theme'), dress = () => { theme.textContent = night() ? 'Ден
 theme.onclick = () => { root.dataset.theme = night() ? 'day' : 'night'; dress(); redraw(); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', dress); dress();
 
-// ---- The road Maidan → Kaniv under the whole page, cut into pieces so that a phone repaints only one of them
+// ---- The road VDNG → Kaniv under the whole page, cut into pieces so that a phone repaints only one of them
 {
   const [fast, very] = ways.kaniv, F = open(fast.line), V = open(very.line), box = $('#road'), NS = 'http://www.w3.org/2000/svg';
   const [ex, ey] = V.at(-1), l = Math.hypot(ex, ey), turn = p => p.map(([x, y]) => [(x * ey - y * ex) / l, (x * ex + y * ey) / l]); // the way south-east stands upright
@@ -61,7 +61,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', dress); dr
   const p = $('#p-circle'), [b, s, act] = [p.querySelector('.bot b'), p.querySelector('.bot small'), p.querySelector('.act')]; let far = false, there = false;
   const c = circle(p.querySelector('canvas'), { onPlace(o) {
     ({ far } = o); there = o.name !== null; p.classList.toggle('none', !there); p.classList.toggle('away', far && there);
-    say(b, there ? o.name || 'Дорога без назви' : far ? 'Тут немає міста' : 'Тут немає дороги'); say(s, there ? far ? 'місто' : 'саме ця дорога' : 'посунь карту'); say(act, far && there ? 'До міста' : 'Сюди'); act.disabled = !there;
+    say(b, there ? o.name || 'Дорога без назви' : far ? 'Тут немає міста' : 'Тут немає дороги'); say(s, there ? `≈ ${o.km} км навпростець` : 'посунь карту'); say(act, far && there ? 'До міста' : 'Сюди'); act.disabled = !there;
   } });
   const view = p.querySelector('canvas'); view.addEventListener('click', () => p.classList.add('awake')); // a thumb that only scrolls the page is not caught by the map
   new IntersectionObserver(([e]) => { if (!e.isIntersecting) p.classList.remove('awake'); }).observe(view);
@@ -73,21 +73,32 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', dress); dr
 const stories = {}; let far = null, waiting = null;
 const farMap = () => { waiting ||= import('./data/wide.js').then(m => { far = unpack(m.default); redraw(); }); return far; };
 const land = (ctx, w, h) => { ctx.fillStyle = look().land; ctx.fillRect(0, 0, w, h); };
-const story = (id, length, draw) => { stories[id] = stage($('#c-' + id), (ctx, w, h, t) => { land(ctx, w, h); draw(ctx, w, h, Math.min(t, length)); return t < length; }, { still: length, share: 0.5 }); };
+const story = (id, length, draw, still = length) => { stories[id] = stage($('#c-' + id), (ctx, w, h, t) => { land(ctx, w, h); draw(ctx, w, h, Math.min(t, length)); return t < length; }, { still, share: 0.5 }); };
 all('[data-again]').forEach(b => { b.onclick = () => stories[b.dataset.again].restart(); });
 const flag = (ctx, x, y) => { ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fillStyle = look().text; ctx.fill(); ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = look().land; ctx.fill(); };
 
-// ---- 2. Fast or curvy
+// ---- 2. Fast or curvy: the fast way is chosen, a tap on a time or on a line chooses another
 {
-  const lines = ways.fastiv.map(f => open(f.line)), [fast, curvy] = ways.fastiv, buttons = all('.levels button'); let on = 1;
-  buttons[0].lastChild.textContent = time(fast.min); buttons[1].lastChild.textContent = `+${Math.round(curvy.min) - Math.round(fast.min)} хв, +${Math.round(curvy.km - fast.km)} км`;
-  const map = stage($('#c-levels'), (ctx, w, h, t) => {
-    land(ctx, w, h); const { px } = fit(lines, w, h, [36, 46, 36, 46]);
-    lines.forEach((p, i) => { if (i !== on) way(ctx, p, px, look().other, 5); }); const u = span(t, 0, 1.6), T = track(lines[on]); way(ctx, T.part(0, T.length * u), px, look().way, 7);
-    flag(ctx, ...px(lines[0][0])); flag(ctx, ...px(lines[0].at(-1))); label(ctx, 'Київ', px(lines[0][0])[0], px(lines[0][0])[1] - 26, 20); label(ctx, 'Фастів', px(lines[0].at(-1))[0], px(lines[0].at(-1))[1] + 28, 20);
+  const lines = ways.fastiv.map(f => open(f.line)), canvas = $('#c-levels'), box = $('#p-ways .times'), [sum, far] = all('#p-ways .card b, #p-ways .card small'); let on = 0, place = null;
+  const beside = (p, q) => Math.min(...q.map(o => Math.hypot(o[0] - p[0], o[1] - p[1])));
+  const apart = lines.map((l, i) => l.map(p => [p, Math.min(...lines.map((o, j) => i === j ? 1e9 : beside(p, o)))]).sort((a, b) => b[1] - a[1]).map(q => q[0])); // the places of each way, those farthest from the others first
+  const times = (px, w, h, full) => { // each time lies on its own way, on no other time and on no town
+    buttons.forEach((e, i) => {
+      const a = e.offsetWidth / 2 + 4, b = e.offsetHeight / 2 + 4, clear = ([x, y]) => x > a && x < w - a && y > b && y < h - 90 - b && full.every(f => Math.abs(f[0] - x) > f[2] + a || Math.abs(f[1] - y) > f[3] + b), at = apart[i].map(px), [x, y] = at.find(clear) || at[0];
+      full.push([x, y, a - 4, b - 4]); e.style.left = x + 'px'; e.style.top = y + 'px';
+    });
+  };
+  const buttons = ways.fastiv.map((f, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = time(f.min); b.onclick = () => choose(i); box.append(b); return b; });
+  const map = stage(canvas, (ctx, w, h, t) => {
+    land(ctx, w, h); const { px } = fit(lines, w, h, [34, 50, 34, 128]); place = px;
+    lines.forEach((p, i) => { if (i !== on) way(ctx, p, px, look().other, 5); }); const u = span(t, 0, 1.2), T = track(lines[on]); way(ctx, T.part(0, T.length * u), px, look().way, 7);
+    const [a, b] = [px(lines[0][0]), px(lines[0].at(-1))]; flag(ctx, ...a); flag(ctx, ...b); label(ctx, 'Київ', a[0], a[1] - 26, 20); label(ctx, 'Фастів', b[0], b[1] + 28, 20);
+    times(px, w, h, [[a[0], a[1] - 12, 26, 26], [b[0], b[1] + 14, 34, 26]]);
     return u < 1;
   }, { still: 2, share: 0.4 });
-  buttons.forEach((b, i) => { b.onclick = () => { on = i; buttons.forEach((x, j) => x.setAttribute('aria-pressed', i === j)); map.restart(); }; });
+  const choose = i => { on = i; const f = ways.fastiv[i]; say(sum, time(f.min)); say(far, Math.round(f.km) + ' км'); buttons.forEach((x, j) => x.setAttribute('aria-pressed', i === j)); map.restart(); };
+  canvas.onclick = e => { if (!place) return; const r = canvas.getBoundingClientRect(), p = [e.clientX - r.left, e.clientY - r.top], d = lines.map(l => beside(p, l.map(place))), best = Math.min(...d); if (best < 32 && d[on] > best + 1) choose(d.indexOf(best)); };
+  choose(0);
 }
 
 // ---- 3. No network, and the way is there: the last kilometres to Kaniv
@@ -104,21 +115,32 @@ const flag = (ctx, x, y) => { ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill
   });
 }
 
-// ---- 4. Points sort themselves
+// ---- 4. Points: added under the circle, sorted by themselves, taken away by the cross
 {
-  const added = track(open(ways.added.line)), sorted = track(open(ways.sorted.line)), text = $('#t-points');
-  story('points', 9, (ctx, w, h, t) => {
-    const { k, px } = fit([added.p], w, h, [40, 44, 40, 118]), c = look(), back = span(t, 4.2, 5.2); if (farMap()) paint(ctx, far, px, k, { names: false, thin: 0.55 });
-    if (back < 1) { ctx.globalAlpha = 1 - back; way(ctx, added.part(0, added.length * span(t, 1.8, 3.8)), px, '#e8590c', 6); ctx.globalAlpha = 1; }
-    if (back > 0) way(ctx, sorted.part(0, sorted.length * span(t, 4.8, 7.6)), px, c.way, 7);
-    ways.circles.forEach(([x, y, r], i) => {
-      const u = span(t, 0.2 + i * 0.5, 0.6 + i * 0.5); if (!u) return; const [X, Y] = px([x, y]), R = Math.max(15, r * k);
-      ctx.globalAlpha = u; ctx.beginPath(); ctx.arc(X, Y - (1 - u) * 60, R, 0, 7); ctx.fillStyle = c.fill; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = c.text; ctx.stroke();
-      const flip = Math.abs(Math.cos(Math.PI * back)); ctx.save(); ctx.translate(X, Y - (1 - u) * 60); ctx.scale(Math.max(0.05, flip), 1); label(ctx, String((back < 0.5 ? i : ways.places.indexOf(i)) + 1), 0, 1, 22); ctx.restore(); ctx.globalAlpha = 1;
-    });
-    const s = px(added.p[0]), e = px(added.p.at(-1)); flag(ctx, ...s); flag(ctx, ...e); label(ctx, 'Київ', s[0], s[1] - 26, 20); label(ctx, 'Богуслав', e[0], e[1] + 28, 20);
-    say(text, t < 1.8 ? 'Раз, два, три. Як попало' : t < 4.4 ? `Так вийшло б ${Math.round(ways.added.km)} км, ${time(ways.added.min)}` : `Розставив сам: ${Math.round(ways.sorted.km)} км, ${time(ways.sorted.min)}`);
-  });
+  const lines = ways.points.map(w => track(open(w.line))), km = i => Math.round(ways.points[i].km) + ' км', text = $('#t-points'), [early, late] = ways.points[2].points;
+  const mark = (ctx, [x, y], lit) => { for (const [r, c] of lit ? [[19, '#15171a'], [16, '#fff'], [12, '#15171a'], [5, '#fff']] : [[13, '#fff'], [10.5, '#15171a'], [3.5, '#fff']]) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = c; ctx.fill(); } };
+  const tap = (ctx, [x, y], u) => { if (u <= 0 || u >= 1) return; ctx.globalAlpha = 1 - u; ctx.beginPath(); ctx.arc(x, y, 12 + 30 * u, 0, 7); ctx.lineWidth = 5; ctx.strokeStyle = look().way; ctx.stroke(); ctx.globalAlpha = 1; };
+  story('points', 15, (ctx, w, h, t) => {
+    const all = fit([lines[2].p], w, h, [44, 50, 44, 118]), c = look(), R = 46, mx = w / 2, my = (h - 70) / 2, home = [(mx - all.px([0, 0])[0]) / all.k, (my - all.px([0, 0])[1]) / all.k]; // what lies in the middle when all of it is seen
+    const mix = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u), near = span(t, 1.2, 2.4) - span(t, 8.6, 9.8), k = all.k * (1 + 0.9 * near);
+    const eye = t < 4.8 ? mix(home, late, span(t, 1.2, 2.8)) : t < 8.6 ? mix(late, early, span(t, 4.8, 6.4)) : mix(early, home, span(t, 8.6, 9.8)), px = ([x, y]) => [mx + (x - eye[0]) * k, my + (y - eye[1]) * k];
+    if (farMap()) paint(ctx, far, px, k, { names: false, thin: 0.55 });
+    const turns = [[3.6, 4.5], [7.2, 8.1], [12.4, 13.3]].map(([a, b]) => span(t, a, b)), now = turns.filter(u => u > 0).length, u = now ? turns[now - 1] : 1; // the old way goes, the new one comes: only a piece of them differs
+    if (u < 1) { ctx.globalAlpha = 1 - u; way(ctx, lines[now - 1].p, px, c.way, 7); ctx.globalAlpha = u; } way(ctx, lines[now].p, px, c.way, 7); ctx.globalAlpha = 1;
+    const s = px(lines[0].p[0]), e = px(lines[0].p.at(-1)); flag(ctx, ...s); flag(ctx, ...e); label(ctx, 'Київ', s[0], s[1] - 26, 20); label(ctx, 'Богуслав', e[0], e[1] + 28, 20);
+    if (t > 3.3 && t < 12.3) mark(ctx, px(late), t > 10.5); if (t > 6.9) mark(ctx, px(early));
+    const seen = span(t, 1, 1.5) - span(t, 8.5, 8.9); // the circle and its button
+    if (seen > 0) {
+      const ready = (t > 2.5 && t < 3.3) || (t > 6.1 && t < 6.9), goal = t < 4.8 ? late : early; ctx.globalAlpha = seen; ctx.beginPath(); ctx.arc(mx, my, R, 0, 7); ctx.fillStyle = c.fill; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = night() ? '#0e1012' : '#fff'; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = c.ring; ctx.stroke();
+      if (ready) dot(ctx, ...px(goal), 8, '#15171a');
+      ctx.fillStyle = ready ? '#fff' : '#2e3035'; ctx.beginPath(); ctx.roundRect(mx - 62, my + R + 16, 124, 44, 15); ctx.fill(); ctx.font = '700 17px "Fira Sans",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = ready ? '#15171a' : '#b9bdc3'; ctx.fillText('Додати', mx, my + R + 39);
+      ctx.globalAlpha = 1; tap(ctx, [mx, my + R + 38], (t - 3.1) / 0.6); tap(ctx, [mx, my + R + 38], (t - 6.7) / 0.6);
+    }
+    const at = px(late), cross = [at[0] - 62, at[1]]; tap(ctx, at, (t - 10.3) / 0.6);
+    if (t > 10.5 && t < 12.3) { ctx.beginPath(); ctx.arc(...cross, 23, 0, 7); ctx.fillStyle = '#d3222a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.lineWidth = 4; ctx.beginPath(); for (const d of [-1, 1]) { ctx.moveTo(cross[0] - 8, cross[1] - 8 * d); ctx.lineTo(cross[0] + 8, cross[1] + 8 * d); } ctx.stroke(); }
+    tap(ctx, cross, (t - 12.1) / 0.6);
+    say(text, t < 1.2 ? `До Богуслава ${km(0)}` : t < 3.2 ? 'Наводимо кружечок' : t < 4.8 ? `Додали. Тепер ${km(1)}` : t < 6.8 ? 'І ще одну, ближче' : t < 8.6 ? `Сама стала першою: ${km(2)}` : t < 10.3 ? `Обидві на місці: ${km(2)}` : t < 12.3 ? 'Передумали? Дотик і хрестик' : `Прибрали. Знову ${km(3)}`);
+  }, 10);
 }
 
 // ---- The map behind the real cards of the app: turned with the rider, as there
@@ -210,4 +232,11 @@ function behind(ctx, w, h, s, { k = h / 1500, at = 0.7, across = 0.5, dark = nul
   left.onclick = () => { side ^= 1; left.setAttribute('aria-pressed', !!side); kick(); }; at.oninput = () => { t = +at.value; kick(); };
   sheet.onload = kick; sheet.src = 'img/hud.webp';
 }
+
+// ---- 10. Two of the small screens have a map, too
+stage($('#c-edge'), (ctx, w, h) => behind(ctx, w, h, 17700));
+stage($('#c-onward'), (ctx, w, h) => {
+  const c = DAY, [x, y] = ride.point(13000), at = [w / 2, h * 0.461], px = q => [at[0] + (q[0] - x) * 0.11, at[1] + (q[1] - y) * 0.11]; inLook(false, () => { land(ctx, w, h); paint(ctx, near, px, 0.09, { names: false }); });
+  ctx.beginPath(); ctx.arc(...at, w * 0.176, 0, 7); ctx.fillStyle = c.fill; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.ring; ctx.stroke(); dot(ctx, ...at, 5, '#1f6fff');
+});
 document.fonts.ready.then(redraw);

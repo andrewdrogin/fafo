@@ -60,16 +60,15 @@
 </section>
 
 <section id="levels">
-  <figure class="wide"><canvas id="c-levels" role="img" aria-label="Два справжні шляхи з Києва до Фастова на карті"></canvas>
-    <div class="levels two" role="group" aria-label="Який шлях показати">
-      <button type="button" aria-pressed="false">Швидкий<b></b></button><button type="button" aria-pressed="true">Звивистий<b></b></button>
-    </div>
+  <figure class="wide" id="p-ways"><canvas id="c-levels" role="img" aria-label="Чотири справжні шляхи з Києва до Фастова на карті: швидкий і три звивисті"></canvas>
+    <div class="times" role="group" aria-label="Який шлях вибрати"></div>
+    <div class="card bot"><p aria-live="polite"><b></b><small></small></p><span class="act">Поїхали</span></div>
   </figure>
   <div class="say">
     <h2>Швидко чи цікаво?</h2>
-    <p>Дві кнопки, і все. «Швидкий» везе найшвидше, трасою теж. «Звивистий» тримається подалі від трас.</p>
-    <p>Скільки саме звивин, вирішує він: перебирає дороги й бере довшу, лише коли вона варта свого часу.</p>
-    <p class="note">Різницю в хвилинах і кілометрах видно одразу. Немає цікавішої дороги, то на кнопці чесно «той самий шлях». Ґрунтівок уникає з самого початку, платних доріг за бажанням.</p>
+    <p>Швидкий шлях вибрано одразу, можна тиснути «Поїхали». Поруч сірим лежать звивисті, до трьох, і на кожному його час. Торкнись, і він твій.</p>
+    <p>Звивисті тримаються подалі від трас. Довший покаже, лише коли той вартий свого часу.</p>
+    <p class="note">Немає цікавішої дороги, то й шлях на карті один. Ґрунтівок уникає з самого початку, а де не вийшло, малює пунктиром. Платних доріг за бажанням.</p>
   </div>
 </section>
 
@@ -85,12 +84,13 @@
 </section>
 
 <section id="points">
-  <figure class="wide"><canvas id="c-points" role="img" aria-label="Три точки кинуто як попало: 251 км. Застосунок переставляє їх за дорогою: 157 км."></canvas><figcaption id="t-points"></figcaption></figure>
+  <figure class="wide"><canvas id="c-points" role="img" aria-label="Кружечок додає дві точки, і дорога з Києва до Богуслава щоразу йде через них по порядку. Потім одну точку прибирає червоний хрестик."></canvas><figcaption id="t-points"></figcaption></figure>
   <div class="say">
     <h2>Точки самі стають по порядку</h2>
-    <p>Кидай як попало, до восьми. Він зрозуміє, що за чим. Тут це мінус 94 км і мінус півтори години.</p>
-    <p>Точка не цвях, а кружечок: «десь тут». Дорога зачепить його, де зручно, і не полізе в центр міста. Треба саме ця дорога, наблизь карту.</p>
-    <p class="note">Ціну видно до того, як додати: «+12 хв» або «дорогою». Порядок можна змінити стрілками. Проминув точку, назад ніхто не жене.</p>
+    <p>Наведи кружечок, «Додати», і дорога вже йде через неї. Кидай як попало, до восьми: що за чим, він зрозуміє сам.</p>
+    <p>Передумав? Торкнись точки, червоний хрестик, і її нема.</p>
+    <p>На ходу так само, і заправку прибереш так само. Де наступна точка й скільки до неї, видно на краю карти.</p>
+    <p class="note">Проминув точку, назад ніхто не жене.</p>
     <p class="row"><button type="button" class="btn small" data-again="points">Ще раз</button></p>
   </div>
 </section>
@@ -111,7 +111,7 @@
 </section>
 
 <section id="petrol">
-  <figure class="phone" id="p-petrol"><canvas aria-hidden="true"></canvas><img class="station" src="img/petrol-back.webp" width="720" height="1560" alt="" loading="lazy"><img class="rest" src="img/petrol-back.webp" width="720" height="1560" alt="Екран їзди, з'являється жовта картка: розвернись, 10 км, заправка. Кнопки «Інша» і закрити." loading="lazy"></figure>
+  <figure class="phone" id="p-petrol"><canvas aria-hidden="true"></canvas><img class="station" src="img/petrol-back.webp" width="720" height="1560" alt="" loading="lazy"><img class="rest" src="img/petrol-back.webp" width="720" height="1560" alt="Екран їзди, з'являється жовта картка: розвернись, 10 км, заправка. Кнопка «Інша»." loading="lazy"></figure>
   <div class="say">
     <h2>Бензин позаду ближче</h2>
     <figure class="strip"><canvas id="c-petrol" role="img" aria-label="Попереду заправка за 60 км, позаду за 10. Ближча позаду."></canvas></figure>
@@ -167,7 +167,8 @@
   <div class="shots" tabindex="0" role="region" aria-label="Справжні екрани застосунку, гортаються вбік">
     <figure><img src="img/places.webp" width="540" height="1170" loading="lazy" alt="Пошук з великими кнопками: дім, робота, музей на горі, кава"><figcaption>Свої місця</figcaption></figure>
     <figure><img src="img/icons.webp" width="540" height="1170" loading="lazy" alt="Дев'ять значків для свого місця"><figcaption>Дев'ять значків</figcaption></figure>
-    <figure><img src="img/points.webp" width="540" height="1170" loading="lazy" alt="Точки дорогою, кнопка «Розставити за дорогою»"><figcaption>Точки дорогою</figcaption></figure>
+    <figure><div class="live"><canvas id="c-onward" aria-hidden="true"></canvas><img src="img/onward.webp" width="540" height="1170" loading="lazy" alt="Перший екран з рожевою кнопкою «Далі: Канів, 84 км»"></div><figcaption>Їдемо далі</figcaption></figure>
+    <figure><div class="live"><canvas id="c-edge" aria-hidden="true"></canvas><img src="img/edge.webp" width="540" height="1170" loading="lazy" alt="Екран їзди, на краю карти позначка: де наступна точка й скільки до неї"></div><figcaption>Точка попереду</figcaption></figure>
     <figure><img src="img/keep.webp" width="540" height="1170" loading="lazy" alt="Приїхали! 149 км, зберегти чи видалити"><figcaption>Приїхали!</figcaption></figure>
     <figure><img src="img/roads.webp" width="540" height="1170" loading="lazy" alt="Дороги завантажуються квадратами, розмір видно одразу"><figcaption>Дороги з собою</figcaption></figure>
   </div>
@@ -179,7 +180,7 @@
       <li>Стоїш просто там? Кнопка каже «Ти вже тут».</li></ul></div>
     <div><h3>Під рукавицю</h3><ul>
       <li>Кнопки великі там, де їх тиснуть на ходу.</li>
-      <li>«Стоп» перепитує: випадковий дотик поїздку не закінчить.</li>
+      <li>«Стоп» зупиняє одразу. Випадково? «Далі», і їдеш тією ж дорогою.</li>
       <li>Екран не гасне в дорозі.</li>
       <li>Стоячи й лежачи, кожен екран розкладений заново, і камера нічого не закриває.</li>
       <li>День і ніч міняються за сонцем.</li>
@@ -189,7 +190,7 @@
       <li>Чужі дороги на розв'язці сірі, твоя чорна.</li>
       <li>Посунув карту, вона сама повернеться до тебе.</li>
       <li>З'їхав з кола, тебе повернуть у коло, а не додому.</li>
-      <li>Наблизив карту, і кружечок росте разом з нею: на землі він той самий.</li></ul></div>
+      <li>Зупинився на ночівлю? «Далі: Канів · 84 км», один дотик. Чекає до кінця наступного дня.</li></ul></div>
     <div><h3>По-людськи</h3><ul>
       <li>«Приїхали!», і поруч кілометри та час.</li>
       <li>Поїздка через північ лишається однією поїздкою.</li>
@@ -238,16 +239,16 @@
 <tr><th scope="row">Затори чи перекриття</th><td class="q">ні</td><td>перекриття так</td><td>перекриття платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td>небезпеки від водіїв</td><td>платно, на iPhone</td><td>платно</td><td class="q"><span aria-label="не знайшли">?</span></td><td>затори платно</td></tr>
 <tr><th scope="row">Чужі маршрути й спільнота</th><td class="q">ні</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td><td>так</td><td>так</td><td>так</td><td>так</td><td class="q"><span aria-label="не знайшли">?</span></td><td class="q"><span aria-label="не знайшли">?</span></td></tr>
 </tbody></table></div>
-  <p class="note">Дивились 27 грудня 2026 року на сторінках виробників і в Google Play. Ціни в різних країнах різні, а в OsmAnd і REVER саме святкові знижки. Популярні також Liberty Rider, Cardo Ride і MyRide, до них ми не дійшли.</p>
+  <p class="note">Ціни дивились 1 січня 2027 року на сторінках виробників, решту 27 грудня там само і в Google Play. У різних країнах ціни різні, а в REVER саме святкова знижка. Популярні також Liberty Rider, Cardo Ride і MyRide, до них ми не дійшли.</p>
   <p>Чесно: у великих застосунків є те, чого в нас немає. Зате в нас немає рахунку.</p>
   <details><summary>Звідки ми це взяли</summary><ul><li><a href="https://calimoto.com/en/pricing">Calimoto: ціна й функції</a></li><li><a href="https://support.calimoto.com/hc/en-us/articles/9036581115164">Calimoto: заправки в Premium</a></li><li><a href="https://support.calimoto.com/hc/en-us/articles/32089345186588">Calimoto: мови</a></li><li><a href="https://kurviger.com/en/premium">Kurviger: тарифи</a></li><li><a href="https://play.google.com/store/apps/details?id=com.kurviger.app">Kurviger у Google Play</a></li><li><a href="https://www.rever.co/pro">REVER: Free і PRO</a></li><li><a href="https://www.detechtapp.com/premium">Detecht: Free і Premium</a></li><li><a href="https://scenic.app/premium/">Scenic: Standard і Premium</a></li><li><a href="https://scenic.app/help/closures-and-incidents/">Scenic: перекриття</a></li><li><a href="https://www.myrouteapp.com/en/shop">MyRoute-app: тарифи</a></li><li><a href="https://osmand.net/docs/user/purchases/android/">OsmAnd: ціни</a></li><li><a href="https://osmand.net/docs/user/widgets/info-widgets">OsmAnd: обмеження швидкості</a></li><li><a href="https://beeline.co/products/beeline-moto-ii">Beeline Moto II</a></li><li><a href="https://support.beeline.co/en/articles/9030741">Beeline Plus: ціна</a></li><li><a href="https://support.beeline.co/en/articles/9030821">Beeline: країни</a></li><li><a href="https://support.beeline.co/en/articles/9030812">Beeline: мови</a></li><li><a href="https://support.beeline.co/en/articles/9030734">Beeline: затори</a></li></ul></details>
 </section>
 
 <section id="get" class="full">
-  <p class="flag">Приїхали! <span>148 км, 2 год 46 хв</span></p>
+  <p class="flag">Приїхали! <span>146 км, 2 год 31 хв</span></p>
   <h2>Тепер справжньою дорогою</h2>
   <div class="cols two">
-        <div id="download"><h3>Завантажити</h3><p><a class="btn main" href="fck-around-3.apk" download>Завантажити бету</a></p><p>Застосунок для Android 14 і новіших. Бета 0.3, 21 МБ.</p></div>
+        <div id="download"><h3>Завантажити</h3><p><a class="btn main" href="fck-around-4.apk" download>Завантажити бету</a></p><p>Застосунок для Android 14 і новіших. Бета 0.4, 21 МБ.</p></div>
     <div><h3>Що треба знати</h3><p>Застосунку немає в Google Play, тому Android кілька разів перепитає. Так він робить з усім, що прийшло не з магазину. Нові версії застосунок знаходить сам і показує в меню.</p></div>
   </div>
   <div id="install"><h3>Як поставити</h3>
@@ -269,6 +270,6 @@
   <p>Ця сторінка не ставить cookie, не рахує відвідувачів і нічого не вантажить з чужих сайтів.</p>
 </footer>
 </main>
-<div id="km" aria-hidden="true"><span><b id="k1">0</b> км<small>від Майдану</small></span><span><b id="k2">148</b> км<small>до Канева</small></span></div>
+<div id="km" aria-hidden="true"><span><b id="k1">0</b> км<small>від ВДНГ</small></span><span><b id="k2">146</b> км<small>до Канева</small></span></div>
 </body>
 </html>
